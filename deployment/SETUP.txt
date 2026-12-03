@@ -19,11 +19,12 @@ sandhata-design.service. Change them in all three places if you change them.
       /usr/bin/journalctl -u sandhata-design *, \
       /usr/bin/cp deployment/sandhata-design.service /etc/systemd/system/sandhata-design.service
 
-  # nginx reverse proxy + HTTPS
+  # nginx reverse proxy (HTTP only; IT's proxy terminates HTTPS and forwards to port 80)
   sudo cp deployment/nginx-sandhata-design.conf /etc/nginx/sites-available/sandhata-design
-  sudo ln -s /etc/nginx/sites-available/sandhata-design /etc/nginx/sites-enabled/
+  sudo ln -sf /etc/nginx/sites-available/sandhata-design /etc/nginx/sites-enabled/
+  sudo rm -f /etc/nginx/sites-enabled/default
   sudo nginx -t && sudo systemctl reload nginx
-  sudo certbot --nginx -d <your-domain>
+  curl -I http://127.0.0.1/
 
   The service unit itself is installed by the first pipeline run.
 
@@ -31,7 +32,7 @@ sandhata-design.service. Change them in all three places if you change them.
 ----------
   - Credentials -> add a "Secret file" with ID  sandhata-design-env
     containing the production .env.local (all keys from .env.local.example).
-    Set NEXTAUTH_URL / AUTH_URL to https://<your-domain>.
+    Set NEXTAUTH_URL / AUTH_URL to https://spectra.sandhata.com.
   - Credentials -> GitHub token or SSH key for the repo.
   - New Item -> Multibranch Pipeline -> this repo (finds the Jenkinsfile).
   - GitHub repo -> Settings -> Webhooks -> https://<jenkins>/github-webhook/ (push events).
@@ -39,8 +40,8 @@ sandhata-design.service. Change them in all three places if you change them.
 3. Other systems
 ----------------
   - Microsoft Entra app registration: add redirect URI
-    https://<your-domain>/api/auth/callback/microsoft-entra-id
-  - GitHub App (if used): callback URL https://<your-domain>/api/github/install/callback
+    https://spectra.sandhata.com/api/auth/callback/microsoft-entra-id
+  - GitHub App (if used): callback URL https://spectra.sandhata.com/api/github/install/callback
   - Postgres in DATABASE_URL must be reachable from the host; the pipeline runs
     `prisma migrate deploy` on every deploy.
 
